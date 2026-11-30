@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="10dp"
+    android:paddingVertical="8dp">
+
+    <!-- Six Spirit (六神) -->
+    <TextView
+        android:id="@+id/tv_line_spirit"
+        android:layout_width="42dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="serif"
+        android:text="青龍"
+        android:textColor="#333333"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <!-- Six Relative (六親) -->
+    <TextView
+        android:id="@+id/tv_line_relative"
+        android:layout_width="46dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="serif"
+        android:text="父母"
+        android:textColor="#8B0000"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <!-- Ganzhi Element (干支五行) -->
+    <TextView
+        android:id="@+id/tv_line_ganzhi"
+        android:layout_width="54dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="serif"
+        android:text="壬戌土"
+        android:textColor="#222222"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <!-- Line Position Name (爻位) -->
+    <TextView
+        android:id="@+id/tv_line_pos"
+        android:layout_width="38dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="serif"
+        android:text="上爻"
+        android:textColor="#555555"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <!-- Prominent Yin/Yang Image (陽爻: 一整條粗實線  陰爻: 中間超大斷開空隙) -->
+    <ImageView
+        android:id="@+id/iv_line_image"
+        android:layout_width="96dp"
+        android:layout_height="22dp"
+        android:layout_marginHorizontal="4dp"
+        android:contentDescription="爻象圖示"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_yang_line" />
+
+    <!-- Shi / Ying Badge ([世] / [應]) -->
+    <TextView
+        android:id="@+id/tv_line_shiying"
+        android:layout_width="30dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="serif"
+        android:gravity="center"
+        android:text="[世]"
+        android:textColor="#D32F2F"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <!-- Strength (旺相休囚死) -->
+    <TextView
+        android:id="@+id/tv_line_strength"
+        android:layout_width="28dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="serif"
+        android:gravity="center"
+        android:text="旺"
+        android:textColor="#1B5E20"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+</LinearLayout>

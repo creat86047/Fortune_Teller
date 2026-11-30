@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- Question & Time Header Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="4dp"
+            app:strokeColor="#8B0000"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/tv_chart_question"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="serif"
+                    android:text="占卜問題：請先於「起卦」頁面進行起卦"
+                    android:textColor="#111111"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_chart_datetime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="serif"
+                    android:text="起卦時間：--"
+                    android:textColor="#555555"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_chart_ganzhi"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="serif"
+                    android:text="四柱干支：--"
+                    android:textColor="?attr/colorPrimary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Original Hexagram (本卦) Paipan Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_original_hexagram"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="5dp"
+            app:strokeColor="#8B0000"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_original_hexagram_name"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="serif"
+                        android:text="本卦：--"
+                        android:textColor="?attr/colorPrimary"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_original_palace_info"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="serif"
+                        android:text="宮位"
+                        android:textColor="#444444"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Table Header Labels -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="#F5E6E6"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="6dp">
+
+                    <TextView android:layout_width="42dp" android:layout_height="wrap_content" android:fontFamily="serif" android:text="六神" android:textColor="#8B0000" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="46dp" android:layout_height="wrap_content" android:fontFamily="serif" android:text="六親" android:textColor="#8B0000" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="54dp" android:layout_height="wrap_content" android:fontFamily="serif" android:text="干支" android:textColor="#8B0000" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="38dp" android:layout_height="wrap_content" android:fontFamily="serif" android:text="爻位" android:textColor="#8B0000" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="96dp" android:layout_height="wrap_content" android:layout_marginHorizontal="4dp" android:fontFamily="serif" android:gravity="center" android:text="爻象圖片" android:textColor="#8B0000" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="30dp" android:layout_height="wrap_content" android:fontFamily="serif" android:gravity="center" android:text="世應" android:textColor="#8B0000" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="28dp" android:layout_height="wrap_content" android:fontFamily="serif" android:gravity="center" android:text="旺相" android:textColor="#8B0000" android:textSize="14sp" android:textStyle="bold"/>
+                </LinearLayout>
+
+                <!-- 6 Line Rows Container for Original Hexagram -->
+                <LinearLayout
+                    android:id="@+id/ll_original_lines_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Changed Hexagram (變卦) Paipan Card (Visible when there are moving lines) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_changed_hexagram"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:visibility="gone"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="5dp"
+            app:strokeColor="#2E7D32"
+            app:strokeWidth="1.5dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_changed_hexagram_name"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="serif"
+                        android:text="變卦：--"
+                        android:textColor="#2E7D32"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_changed_palace_info"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="serif"
+                        android:text="宮位"
+                        android:textColor="#444444"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Table Header Labels for Changed Hexagram -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="#E8F5E9"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp">
+
+                    <TextView android:layout_width="44dp" android:layout_height="wrap_content" android:fontFamily="serif" android:text="六神" android:textColor="#2E7D32" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="48dp" android:layout_height="wrap_content" android:fontFamily="serif" android:text="六親" android:textColor="#2E7D32" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="56dp" android:layout_height="wrap_content" android:fontFamily="serif" android:text="干支" android:textColor="#2E7D32" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="38dp" android:layout_height="wrap_content" android:fontFamily="serif" android:text="爻位" android:textColor="#2E7D32" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:layout_marginHorizontal="6dp" android:fontFamily="serif" android:gravity="center" android:text="爻象" android:textColor="#2E7D32" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="32dp" android:layout_height="wrap_content" android:fontFamily="serif" android:gravity="center" android:text="世應" android:textColor="#2E7D32" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="32dp" android:layout_height="wrap_content" android:fontFamily="serif" android:gravity="center" android:text="旺相" android:textColor="#2E7D32" android:textSize="14sp" android:textStyle="bold"/>
+                </LinearLayout>
+
+                <!-- 6 Line Rows Container for Changed Hexagram -->
+                <LinearLayout
+                    android:id="@+id/ll_changed_lines_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Hexagram Classic Texts Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="4dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="serif"
+                    android:text="周易經文與卦解"
+                    android:textColor="#222222"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_gua_ci"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="serif"
+                    android:lineSpacingExtra="6dp"
+                    android:text="【卦辭】--"
+                    android:textColor="#333333"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Notes Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="4dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="serif"
+                    android:text="個人解卦備註與心得"
+                    android:textColor="#222222"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_chart_note"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="serif"
+                        android:gravity="top"
+                        android:hint="輸入備註或事後應驗紀錄..."
+                        android:inputType="textMultiLine"
+                        android:minLines="3"
+                        android:textStyle="bold" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <Button
+                    android:id="@+id/btn_save_note"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="12dp"
+                    android:fontFamily="serif"
+                    android:text="更新備註紀錄"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+    </LinearLayout>
+</ScrollView>

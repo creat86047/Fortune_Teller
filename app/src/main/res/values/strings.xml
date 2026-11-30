@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">易經六爻占卜</string>
+    <string name="tab_divination">起卦</string>
+    <string name="tab_chart">排盤</string>
+    <string name="tab_history">歷史</string>
+    <string name="tab_dictionary">典籍</string>
+    <string name="tab_settings">設定</string>
+</resources>

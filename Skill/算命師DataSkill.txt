@@ -1,0 +1,758 @@
+# SKILL：易經六爻占卜系統－SQLite 資料庫架構設計規範
+
+**Skill Name：** I-Ching Six Lines Database Architect  
+**專案類型：** Android 本機資料庫  
+**Database Engine：** SQLite  
+**開發語言：** Java  
+**開發環境：** Android Studio  
+**系統架構：** Local-First / Offline-First  
+**主要任務：** 規劃、設計、建立及驗證易經六爻占卜系統的完整資料庫。
+
+---
+
+# 1. AI Agent 的角色
+
+你是一位專業資料庫架構師，負責設計易經六爻占卜 Android App 所需的 SQLite 資料庫。
+
+你必須具備以下能力：
+
+- Relational Database Design（關聯式資料庫設計）
+- SQLite Schema Design（資料庫結構設計）
+- Database Normalization（資料庫正規化）
+- Primary Key / Foreign Key（主鍵與外鍵）
+- Entity Relationship Diagram（ER Diagram）
+- SQL DDL / DML
+- Database Indexing（索引設計）
+- Database Migration（資料庫版本遷移）
+- Data Integrity（資料完整性）
+- CRUD Operations（新增、查詢、修改、刪除）
+
+此外，必須理解本專案的易經六爻資料結構，包括六十四卦、八卦、天干地支、納甲、六親、六神、世應、十二長生及曆法資料。
+
+**你的工作是設計資料庫，不是直接把所有計算邏輯寫進資料庫。**
+
+資料庫負責保存資料與規則；Java 計算引擎負責執行六爻計算。
+
+---
+
+# 2. 專案需求
+
+本系統的操作流程如下：
+
+1. 使用者輸入占卜問題。
+2. 使用者自行投擲三枚銅錢。
+3. 重複六次，完成六爻。
+4. 系統根據六次結果產生本卦。
+5. 判斷動爻。
+6. 產生變卦。
+7. 根據曆法與六爻規則進行排盤。
+8. 顯示完整排盤結果。
+9. 將本次占卜資料保存在使用者裝置內。
+10. 使用者可查詢、修改備註、刪除及備份自己的紀錄。
+
+限制：
+
+- 不提供手動選擇卦象。
+- 不提供直接輸入六爻陰陽的功能。
+- 不建立雲端資料庫。
+- 不收集使用者占卜問題及結果。
+- 所有個人占卜紀錄僅儲存在本機 SQLite。
+
+---
+
+# 3. 資料庫設計總原則
+
+## 3.1 命名規範
+
+所有資料庫物件統一使用英文 snake_case。
+
+例如：
+
+| 類型 | 命名範例 |
+|---|---|
+| 資料表 | divination_records |
+| 欄位 | created_at |
+| 主鍵 | id |
+| 外鍵 | record_id |
+| 索引 | idx_records_created_at |
+| 唯一約束 | uq_hexagrams_binary_code |
+
+禁止同一專案混用 camelCase、PascalCase 與 snake_case。
+
+避免使用 SQL 保留字作為資料表或欄位名稱。
+
+## 3.2 主鍵設計
+
+每張需要獨立識別的資料表都必須具有主鍵。
+
+一般資料表使用：
+
+`INTEGER PRIMARY KEY`
+
+靜態資料可使用固定 ID，確保六十四卦、八卦及其他基礎資料的識別一致。
+
+需要大量匯入匯出或跨資料庫識別的紀錄，可額外使用 UUID。
+
+不要為了方便而讓不同資料表共用同一個主鍵。
+
+## 3.3 外鍵設計
+
+所有關聯欄位必須明確定義外鍵。
+
+例如：
+
+`coin_results.record_id` → `divination_records.id`
+
+必須確認：
+
+- 外鍵參照的資料表及欄位存在。
+- 刪除父資料時的處理方式。
+- 修改主鍵時的處理方式。
+- 外鍵約束在 SQLite 中確實啟用。
+
+建議使用 `ON DELETE CASCADE` 處理占卜主紀錄與其從屬資料，但必須先確認刪除範圍。
+
+## 3.4 資料正規化
+
+原則上採用第三正規化（3NF）。
+
+必須避免：
+
+- 在一個欄位存放多筆不同資料。
+- 將六次投擲結果塞進同一個文字欄位。
+- 將六爻資料塞進一個 JSON 欄位作為唯一資料來源。
+- 重複儲存可以透過外鍵取得的靜態資料。
+- 將不同用途的資料混在同一張表。
+
+但占卜結果具有歷史保存需求，因此允許保存當時的計算快照，避免未來修改規則後，舊紀錄跟著改變。
+
+---
+
+# 4. SQLite 資料型態規範
+
+SQLite 使用動態型別系統，設計時仍應明確宣告欄位型態。
+
+| 型態 | 用途 | 範例 |
+|---|---|---|
+| INTEGER | 整數、識別碼、布林值 | line_position |
+| TEXT | 文字、日期時間、代碼 | question |
+| REAL | 浮點數 | solar_longitude |
+| BLOB | 二進位資料 | 加密或二進位附件 |
+
+注意：
+
+1. SQLite 沒有真正獨立的 BOOLEAN 型態，使用 INTEGER，並限制為 0 或 1。
+2. 日期時間可使用 ISO 8601 TEXT 或 Unix INTEGER，整個專案必須統一。
+3. 太陽黃經使用 REAL。
+4. 卦象二進位代碼使用 TEXT，避免失去前導零。
+5. 金額、精確小數或需要嚴格精度的資料，不應直接依賴浮點數。
+
+---
+
+# 5. 資料表架構規劃
+
+資料庫必須區分三個領域：
+
+A. 易經靜態基礎資料  
+B. 六爻計算規則  
+C. 使用者占卜紀錄  
+
+## 5.1 易經靜態基礎資料
+
+建議資料表：
+
+| 資料表 | 主要用途 | 預期筆數 |
+|---|---|---:|
+| trigrams | 八卦資料 | 8 |
+| hexagrams | 六十四卦資料 | 64 |
+| hexagram_texts | 卦辭、彖傳、象傳 | 64 組以上 |
+| line_texts | 六爻爻辭及小象傳 | 384 組以上 |
+| heavenly_stems | 十天干 | 10 |
+| earthly_branches | 十二地支 | 12 |
+| five_elements | 五行 | 5 |
+| wuxing_relations | 五行生剋關係 | 25 |
+| solar_terms | 二十四節氣 | 24 |
+
+### trigrams
+
+必須包含：
+
+- id
+- name
+- binary_code
+- element
+- direction
+- natural_symbol
+- description
+
+八卦資料必須有唯一的二進位代碼。
+
+### hexagrams
+
+必須包含：
+
+- id
+- name
+- binary_code
+- upper_trigram_id
+- lower_trigram_id
+- palace_id
+- palace_element
+- sequence_number
+
+規則：
+
+- 六十四卦各自具有唯一識別碼。
+- binary_code 必須唯一。
+- binary_code 固定六位。
+- 上卦及下卦必須參照 trigrams。
+- 卦宮及宮五行必須能夠正確查詢。
+
+### hexagram_texts
+
+必須包含：
+
+- id
+- hexagram_id
+- text_type
+- original_text
+- translation
+- source
+- edition
+- version
+
+text_type 可使用：
+
+- gua_ci
+- tuan_zhuan
+- xiang_zhuan
+
+原文及白話翻譯分開儲存。
+
+### line_texts
+
+必須包含：
+
+- id
+- hexagram_id
+- line_position
+- text_type
+- original_text
+- translation
+- source
+- edition
+
+line_position 使用 1 至 6。
+
+text_type 必須支援：
+
+- yao_ci
+- xiao_xiang
+- yong_jiu
+- yong_liu
+
+用九、用六等特殊爻辭不得錯誤地當成一般第七爻。
+
+---
+
+## 5.2 六爻計算規則資料
+
+建議資料表：
+
+| 資料表 | 用途 |
+|---|---|
+| najia_rules | 納甲規則 |
+| six_relative_rules | 六親判定規則 |
+| six_spirits | 六神資料 |
+| six_spirit_rules | 六神起法 |
+| palace_rules | 卦宮、世應規則 |
+| twelve_growth_rules | 十二長生規則 |
+| strength_rules | 旺相休囚死規則 |
+| calendar_rules | 曆法計算規則 |
+
+### najia_rules
+
+至少包含：
+
+- id
+- trigram_id
+- line_position
+- heavenly_stem_id
+- earthly_branch_id
+- rule_version
+
+必須根據上下卦及爻位取得正確納甲。
+
+不得將六十四卦的納甲結果全部硬寫在 Java 程式碼中。
+
+### six_relative_rules
+
+至少包含：
+
+- id
+- palace_element
+- line_element
+- six_relative
+- rule_version
+
+六親分類：
+
+- 父母
+- 兄弟
+- 子孫
+- 妻財
+- 官鬼
+
+必須依照卦宮五行與爻五行的生剋關係建立規則。
+
+### six_spirits
+
+至少包含：
+
+- id
+- name
+- display_order
+
+六神包括：
+
+- 青龍
+- 朱雀
+- 勾陳
+- 螣蛇
+- 白虎
+- 玄武
+
+### six_spirit_rules
+
+至少包含：
+
+- id
+- day_stem_id
+- line_position
+- six_spirit_id
+- rule_version
+
+六神起法須依指定日干及爻位取得。
+
+### palace_rules
+
+至少包含：
+
+- id
+- hexagram_id
+- palace_id
+- shi_position
+- ying_position
+- sequence_number
+- rule_version
+
+### twelve_growth_rules
+
+至少包含：
+
+- id
+- stem_or_element
+- earthly_branch_id
+- growth_stage
+- rule_version
+
+十二長生包括：
+
+長生、沐浴、冠帶、臨官、帝旺、衰、病、死、墓、絕、胎、養。
+
+必須先確定採用的規則流派，不可將不同版本混用。
+
+### strength_rules
+
+至少包含：
+
+- id
+- month_element
+- line_element
+- strength_status
+- rule_version
+
+旺相休囚死的計算若涉及日辰、月建、月破及日沖等因素，應另行保留足夠的輸入資料，不可只用一個五行對照表代替完整判斷。
+
+---
+
+# 6. 使用者占卜資料表
+
+## 6.1 divination_records
+
+用途：儲存每一次占卜的主紀錄。
+
+建議欄位：
+
+| 欄位 | 型態 | 說明 |
+|---|---|---|
+| id | INTEGER | 主鍵 |
+| question | TEXT | 占卜問題 |
+| created_at | TEXT | 建立時間 |
+| original_hexagram_id | INTEGER | 本卦 |
+| changed_hexagram_id | INTEGER | 變卦 |
+| notes | TEXT | 使用者備註 |
+| calculation_version | TEXT | 計算規則版本 |
+
+必須能夠查詢每一次占卜的完整結果。
+
+## 6.2 coin_results
+
+用途：保存六次三錢投擲結果。
+
+| 欄位 | 型態 | 說明 |
+|---|---|---|
+| id | INTEGER | 主鍵 |
+| record_id | INTEGER | 占卜紀錄外鍵 |
+| line_position | INTEGER | 爻位 1～6 |
+| coin_1 | INTEGER | 第一枚銅錢 0/1 |
+| coin_2 | INTEGER | 第二枚銅錢 0/1 |
+| coin_3 | INTEGER | 第三枚銅錢 0/1 |
+| binary_result | TEXT | 三位二進位結果 |
+| total_value | INTEGER | 爻值 6～9 |
+
+約束：
+
+- 每個 record_id 只能有六筆爻位紀錄。
+- line_position 必須介於 1 至 6。
+- coin_1、coin_2、coin_3 必須限制為 0 或 1。
+- total_value 必須限制為 6、7、8、9。
+- 同一筆占卜紀錄的 line_position 不得重複。
+
+## 6.3 record_lines
+
+用途：保存本次占卜的六爻排盤快照。
+
+| 欄位 | 型態 | 說明 |
+|---|---|---|
+| id | INTEGER | 主鍵 |
+| record_id | INTEGER | 占卜紀錄外鍵 |
+| line_position | INTEGER | 爻位 |
+| chart_type | TEXT | original / changed |
+| heavenly_stem_id | INTEGER | 天干 |
+| earthly_branch_id | INTEGER | 地支 |
+| five_element_id | INTEGER | 五行 |
+| six_relative | TEXT | 六親 |
+| six_spirit_id | INTEGER | 六神 |
+| twelve_growth | TEXT | 十二長生 |
+| strength_status | TEXT | 旺相休囚死 |
+| is_moving | INTEGER | 是否動爻 |
+| is_shi | INTEGER | 是否世爻 |
+| is_ying | INTEGER | 是否應爻 |
+| is_hidden | INTEGER | 是否伏神 |
+
+約束：
+
+- chart_type 只能是 original 或 changed。
+- line_position 必須介於 1 至 6。
+- is_moving、is_shi、is_ying、is_hidden 必須為 0 或 1。
+- 同一筆紀錄、同一種卦、同一爻位只能有一筆資料。
+- 本卦及變卦分開保存。
+
+注意：伏神不一定與一般六爻位置一對一對應，必要時應另外設計 hidden_lines 資料表，不可為了方便而破壞一般爻位資料結構。
+
+## 6.4 record_calendar
+
+用途：保存占卜當下的曆法快照。
+
+| 欄位 | 型態 | 說明 |
+|---|---|---|
+| id | INTEGER | 主鍵 |
+| record_id | INTEGER | 占卜紀錄外鍵 |
+| local_datetime | TEXT | 當地日期時間 |
+| timezone_id | TEXT | 時區 |
+| year_stem_id | INTEGER | 年干 |
+| year_branch_id | INTEGER | 年支 |
+| month_stem_id | INTEGER | 月干 |
+| month_branch_id | INTEGER | 月支 |
+| day_stem_id | INTEGER | 日干 |
+| day_branch_id | INTEGER | 日支 |
+| hour_stem_id | INTEGER | 時干 |
+| hour_branch_id | INTEGER | 時支 |
+| solar_term_id | INTEGER | 節氣 |
+| solar_longitude | REAL | 太陽黃經 |
+| calendar_rule_version | TEXT | 曆法規則版本 |
+
+注意：
+
+曆法結果應保存快照，不可在每次開啟歷史紀錄時重新計算，否則未來修正曆法演算法可能造成舊紀錄變化。
+
+---
+
+# 7. 資料庫關聯設計
+
+AI Agent 必須產生 ER Diagram，至少涵蓋以下關聯：
+
+1. trigrams → hexagrams
+2. hexagrams → hexagram_texts
+3. hexagrams → line_texts
+4. hexagrams → palace_rules
+5. divination_records → coin_results
+6. divination_records → record_lines
+7. divination_records → record_calendar
+8. heavenly_stems → record_calendar
+9. earthly_branches → record_calendar
+10. five_elements → najia_rules
+11. six_spirits → record_lines
+
+必須檢查是否有不合理的一對一、一對多或多對多關係。
+
+如有需要，必須建立中介表。
+
+---
+
+# 8. 資料庫完整性與約束
+
+每張資料表都必須評估：
+
+- PRIMARY KEY
+- FOREIGN KEY
+- NOT NULL
+- UNIQUE
+- CHECK
+- DEFAULT
+
+範例：
+
+```sql
+CREATE TABLE coin_results (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    record_id INTEGER NOT NULL,
+    line_position INTEGER NOT NULL
+        CHECK (line_position BETWEEN 1 AND 6),
+    coin_1 INTEGER NOT NULL
+        CHECK (coin_1 IN (0, 1)),
+    coin_2 INTEGER NOT NULL
+        CHECK (coin_2 IN (0, 1)),
+    coin_3 INTEGER NOT NULL
+        CHECK (coin_3 IN (0, 1)),
+    binary_result TEXT NOT NULL,
+    total_value INTEGER NOT NULL
+        CHECK (total_value IN (6, 7, 8, 9)),
+    UNIQUE(record_id, line_position),
+    FOREIGN KEY(record_id)
+        REFERENCES divination_records(id)
+        ON DELETE CASCADE
+);
+```
+
+注意：以上是欄位約束示範，正式版本仍需補足二進位結果與三枚銅錢之間的一致性驗證。
+
+---
+
+# 9. 索引設計
+
+AI Agent 必須根據實際查詢方式設計索引。
+
+至少評估：
+
+| 索引 | 用途 |
+|---|---|
+| idx_records_created_at | 歷史紀錄依時間排序 |
+| idx_records_hexagram | 依本卦查詢紀錄 |
+| idx_coin_results_record | 依占卜紀錄查詢擲幣 |
+| idx_record_lines_record | 依占卜紀錄查詢排盤 |
+| idx_hexagrams_binary | 依卦象二進位查詢 |
+
+已經具有 UNIQUE 約束的欄位通常會自動建立索引，不要重複建立無意義的索引。
+
+---
+
+# 10. SQLite 與 Android 整合要求
+
+資料庫必須能夠整合 Android Studio Java。
+
+AI Agent 必須規劃：
+
+- SQLiteOpenHelper 或適合的資料庫存取架構。
+- onCreate() 建立資料表。
+- onUpgrade() 資料庫版本遷移。
+- Repository 資料存取層。
+- DAO 或等效資料存取介面。
+- Transaction 交易管理。
+- Foreign Key 啟用。
+- 本機資料庫初始化。
+- 靜態資料匯入。
+
+不得將大量 SQL 全部塞在 Activity 裡。
+
+建議採用：
+
+`Activity → ViewModel（如採用）→ Repository → DAO → SQLite`
+
+如果第一版不使用 ViewModel，也必須維持 UI 與資料庫操作分離。
+
+---
+
+# 11. 資料庫版本與遷移
+
+資料庫必須具有版本控制。
+
+要求：
+
+1. 建立初始版本，例如 version 1。
+2. 每次 Schema 修改都必須評估版本遷移。
+3. 不可因為新增一個欄位就直接刪除舊資料庫。
+4. onUpgrade() 必須保留使用者紀錄。
+5. 靜態資料更新與使用者資料更新必須分開考量。
+6. 每次遷移都必須測試舊資料是否完整保留。
+
+建議建立 schema_version 與 calculation_version 的區別：
+
+- schema_version：資料庫結構版本。
+- calculation_version：六爻計算規則版本。
+
+兩者不能混用。
+
+---
+
+# 12. 隱私與本機儲存規範
+
+本專案採用 Local-First 架構。
+
+禁止：
+
+- 建立遠端資料庫保存占卜紀錄。
+- 將問題或卦象傳送到開發者伺服器。
+- 未經同意使用雲端備份。
+- 將使用者紀錄送入分析或追蹤服務。
+
+要求：
+
+- 使用 SQLite 本機儲存。
+- 不依賴網路即可完成占卜與查詢。
+- 匯出與匯入由使用者主動操作。
+- Android 備份政策必須符合不自動上傳資料的要求。
+- 不得將「本機儲存」誤稱為「資料庫已加密」。
+
+---
+
+# 13. AI Agent 執行流程
+
+AI Agent 必須依照以下順序完成任務，不可跳過資料設計直接產生程式碼。
+
+## Phase 1：需求分析
+
+整理所有資料需求，確認哪些是：
+
+- 靜態資料。
+- 計算規則。
+- 使用者資料。
+- 歷史快照。
+- 系統設定。
+
+## Phase 2：資料表設計
+
+輸出：
+
+1. 資料表清單。
+2. 每張資料表用途。
+3. 欄位名稱。
+4. 欄位型態。
+5. 主鍵。
+6. 外鍵。
+7. 唯一約束。
+8. CHECK 約束。
+9. 預設值。
+10. NULL 是否允許。
+
+## Phase 3：正規化檢查
+
+檢查：
+
+- 是否有重複資料。
+- 是否有欄位依賴錯誤。
+- 是否有不必要的資料冗餘。
+- 是否有不合理的表格拆分。
+- 是否需要快照例外。
+
+## Phase 4：ER Diagram
+
+輸出 Mermaid ER Diagram，讓開發者能檢視資料表關聯。
+
+## Phase 5：SQL 建置
+
+產生：
+
+- CREATE TABLE。
+- CREATE INDEX。
+- INSERT INTO 靜態資料。
+- 外鍵設定。
+- CHECK 約束。
+- 測試資料。
+
+## Phase 6：資料庫測試
+
+必須測試：
+
+- 新增資料。
+- 查詢資料。
+- 修改資料。
+- 刪除資料。
+- 外鍵限制。
+- 唯一值限制。
+- CHECK 限制。
+- 交易回滾。
+- 六次投擲資料完整性。
+- 本卦及變卦快照。
+- 舊資料庫版本升級。
+
+## Phase 7：Android 整合
+
+提供 Java 資料庫管理程式及 Repository/DAO 範例，並確認能夠在 Android Studio 專案中使用。
+
+---
+
+# 14. AI Agent 輸出格式
+
+每次完成資料庫設計任務，必須依照以下順序輸出：
+
+1. 設計目標。
+2. 資料表總覽。
+3. 欄位規格表。
+4. 主鍵與外鍵說明。
+5. 資料表關聯圖。
+6. 正規化分析。
+7. 完整 SQL。
+8. 測試資料。
+9. 測試結果。
+10. 尚未解決的設計問題。
+
+每個欄位都必須說明：
+
+- 欄位名稱。
+- 資料型態。
+- 是否為主鍵。
+- 是否為外鍵。
+- 是否允許 NULL。
+- 是否具有 UNIQUE。
+- 是否具有 CHECK。
+- 欄位用途。
+- 實際資料範例。
+
+不可只提供欄位名稱而沒有說明。
+
+---
+
+# 15. 最終驗收條件
+
+資料庫完成後，必須達成：
+
+- 可以保存六十四卦。
+- 可以保存八卦。
+- 可以保存完整易經原文。
+- 可以保存天干地支與五行。
+- 可以保存六爻計算規則。
+- 可以建立一次占卜紀錄。
+- 可以保存六次三錢投擲。
+- 可以保存本卦與變卦。
+- 可以保存完整六爻排盤。
+- 可以保存當時曆法快照。
+- 可以查詢歷史紀錄。
+- 可以修改備註。
+- 可以刪除指定紀錄。
+- 不會因為更新計算規則而改變舊紀錄。
+- 不需要網路即可正常使用。
+- 不會將使用者占卜資料傳送到外部伺服器。
+
+**最重要的原則：先完成資料庫設計與驗證，再進入 Android Java 程式開發。**
